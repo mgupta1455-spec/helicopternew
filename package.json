@@ -1,0 +1,10 @@
+{
+  "name": "skyrift",
+  "version": "1.0.0",
+  "description": "A modern take on the classic helicopter cave game. Pure HTML5 canvas, no build step.",
+  "private": true,
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "license": "MIT"
+}

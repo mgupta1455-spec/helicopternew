@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120c2e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="SkyRift - a modern take on the classic helicopter cave game. Hold to climb, release to dive, and fly through ever-harder levels." />
+  <title>SkyRift - Helicopter Cave Flyer</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="SkyRift game"></canvas>
+
+  <!-- ===== In-game HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="lvl-badge">LV <span id="hudLevel">1</span></div>
+      <div class="progress" title="Level progress"><div id="hudProgress"></div></div>
+    </div>
+    <div class="hud-center">
+      <div id="hudScore">0</div>
+      <div class="hud-sub"><span id="hudDist">0</span> m</div>
+    </div>
+    <div class="hud-right">
+      <div class="coin-pill"><span class="coin-ico"></span><span id="hudCoins">0</span></div>
+      <button id="btnPause" class="icon-btn" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+      </button>
+      <button id="btnMute" class="icon-btn" aria-label="Toggle sound">
+        <svg class="ico-on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="hint" class="hidden"><span class="pulse"></span>Hold to fly</div>
+  <div id="toast"><div class="t-big" id="toastBig">LEVEL 1</div><div class="t-small" id="toastSmall">Sunset Canyon</div></div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="scrMenu" class="screen">
+    <div class="panel">
+      <h1 class="logo">SKY<span>RIFT</span></h1>
+      <p class="tag">Thread the cave. Chase the light.</p>
+      <button class="btn primary" id="btnPlay">Play <small id="playLvl">Level 1</small></button>
+      <button class="btn" id="btnLevels">Select level</button>
+      <div class="stats">
+        <div><b id="menuBest">0</b><span>Best score</span></div>
+        <div><b id="menuUnlocked">1</b><span>Levels unlocked</span></div>
+      </div>
+      <p class="how">Hold <kbd>Space</kbd>, click or touch to climb, release to dive.</p>
+      <button class="link-btn" id="btnMuteMenu">Sound: <span id="muteLabel">On</span></button>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="scrLevels" class="screen hidden">
+    <div class="panel">
+      <h2>Select level</h2>
+      <div id="levelGrid" class="level-grid"></div>
+      <button class="btn" id="btnLevelsBack">Back</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="scrPause" class="screen hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <button class="btn primary" id="btnResume">Resume</button>
+      <button class="btn" id="btnRestart">Restart level</button>
+      <button class="btn ghost" id="btnPauseMenu">Main menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Game over ===== -->
+  <section id="scrOver" class="screen hidden">
+    <div class="panel">
+      <h2 class="danger">Crashed!</h2>
+      <div id="newBest" class="badge hidden">New best!</div>
+      <div class="stats three">
+        <div><b id="overScore">0</b><span>Score</span></div>
+        <div><b id="overDist">0</b><span>Metres</span></div>
+        <div><b id="overBest">0</b><span>Best</span></div>
+      </div>
+      <button class="btn primary" id="btnRetry">Try again</button>
+      <button class="btn ghost" id="btnOverMenu">Main menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level clear ===== -->
+  <section id="scrClear" class="screen hidden">
+    <div class="panel">
+      <h2 class="success">Level <span id="clearLvl">1</span> cleared</h2>
+      <div class="stats three">
+        <div><b id="clearCoins">0</b><span>Coins</span></div>
+        <div><b id="clearScore">0</b><span>Score</span></div>
+        <div><b id="clearBest">0</b><span>Best</span></div>
+      </div>
+      <button class="btn primary" id="btnNext">Next: Level <span id="nextLvl">2</span></button>
+      <button class="btn ghost" id="btnClearMenu">Main menu</button>
+    </div>
+  </section>
+
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
